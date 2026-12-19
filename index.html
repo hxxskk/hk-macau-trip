@@ -2,6 +2,13 @@
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="anonymous">
 <script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin="anonymous"></script>
 <style>
+.routekey{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:.84rem;font-weight:600;margin:10px 0}
+.routekey span{display:flex;align-items:center;gap:6px}
+.routekey span:before{content:"";width:24px;border-top:3px dashed #2476e0}
+.routekey .visited:before{border-top:3px solid #099466}
+.routekey .option:before{border-top:3px dotted #a565d7}
+.routearrow{pointer-events:none!important}
+
 #journal{background:var(--bg-cell);border-radius:19px;margin:12px 0;padding:16px}
 #journal h3{font-size:1.27rem;padding:0}#journal .row button{white-space:nowrap;font-size:.93rem}
 #last>b{font-size:.94rem}.clock{font-weight:650;font-size:.9rem;font-variant-numeric:tabular-nums;margin:7px 0;color:var(--accent)}
@@ -63,7 +70,7 @@ details{margin:14px 0;padding:10px 17px 16px}summary{font-weight:700;font-size:1
 <span id="sync" role="status"></span><section id="journal" hidden><div id="last"></div><p>체크한 일정의 대표 장소입니다. 실시간 GPS 위치와 다를 수 있어요.</p><details id="log"><summary>전체 방문 기록</summary><p>홍콩 시각 · 최근 체크 순서 · 장소를 누르면 지도가 열려요.</p><div id="entries"></div></details></section><button id="importOld" hidden>기존 체크를 일행과 공유하기</button><div class="tip"></div><div class="jump" role="group" aria-label="메뉴"><button aria-controls="plan"><svg viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3v4m12-4v4M3 10h18M5 5h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2M7 15l3 3 6-5"/></svg>일정</button><button aria-controls="food"><svg viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 3v6q0 4 4 4t4-4V3M8 3v18M20 21V3q-5 2-5 11h5"/></svg>맛집</button><button aria-controls="cash"><svg viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 8H5a2 2 0 0 1 0-4h13v4M3 6v12q0 2 2 2h15V8M21 12h-6v4h6z"/></svg>예산</button><button aria-controls="atlas"><svg viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linejoin="round"><path d="M2 5l7-3 6 3 7-3v17l-7 3-6-3-7 3zm7-3v17m6-14v17"/></svg>지도</button></div><div class="grid"><div id="plan"><div class="row"><button id="next">다음 일정 ↓</button><span id="progress" aria-live="polite"></span></div><div id="meter"><div></div></div><div id="events"></div></div>
 <aside><details open id="food"><summary>맛집 후보</summary><div></div></details>
 <details open id="cash"><summary>하루 예산</summary><p id="desc"></p><label>인원 <input type="number" inputmode="numeric" id="num" min="1" max="99" value="4"> 명</label><label>1 HKD ≈ <input type="number" inputmode="numeric" id="rate" min="1" value="200"> 원</label><strong id="total"></strong><p id="single"></p><p>식비·교통·예정 입장료 기준 추정치. 항공·숙박·쇼핑·기념품·eSIM과 미리 산 디즈니 입장권·페리표 제외. 환율은 수수료 여유를 둔 계획값.</p></details>
-<section id="atlas" hidden><div class="row"><b id="legend"></b><button id="allpins">전체 보기</button></div><div id="tiles" aria-label="날짜별 방문 지도"></div><div id="selected"></div><p>파란색은 예정, 초록색은 완료예요. 일정별 대표 위치를 표시했어요. 같은 장소의 여러 일정은 아래 목록에서 선택하세요.</p><div id="places"></div></section>
+<section id="atlas" hidden><div class="row"><b id="legend"></b><button id="allpins">전체 보기</button></div><div id="tiles" aria-label="날짜별 방문 지도"></div><div class="routekey"><span class="visited">완료</span><span>예정</span><span class="option" hidden>옹핑 선택</span></div><div id="selected"></div><p>화살표는 일정 순서예요. 핀을 직선으로 연결했으니 실제 이동은 길찾기를 이용하세요. 같은 장소의 여러 일정은 아래 목록에서 선택하세요.</p><div id="places"></div></section>
 <footer>홍콩 현지 시각 기준 · 시간과 가격은 예상치입니다. 실제 티켓과 당일 운영 공지를 우선하세요. 일행 링크를 열면 체크 기록을 함께 사용해요. 링크를 받은 누구나 변경할 수 있으니 일행에게만 공유하세요.</footer></aside></div></main>
 <script>
 const hotelLink=document.getElementById('hotel').cloneNode(false)
@@ -187,13 +194,30 @@ function toggle(j,value){
  if(shared){if(!connected||busy){redraw();return}sync(d+'-'+j,value)}
  else{localSet('hk-time-'+d+'-'+j,value?new Date().toISOString():'');localSet('hk26-day'+d+'-'+j,value?'1':'0');redraw()}
 }
+function drawConnections(pts){
+ const edges=d===5?[[0,1],[1,2],[2,3],[2,4,true],[4,3,true]]:pts.slice(1).map((_,i)=>[i,i+1])
+ for(const [i,j,optional] of edges){
+ const start=pts[i].slice(0,2),end=pts[j].slice(0,2)
+ const visited=done(d,i)&&done(d,j)&&!(d===5&&i===2&&j===3&&done(d,4))
+ const color=visited?'#047953':optional?'#8438bd':'#075cb7'
+ const line={interactive:false,lineCap:'round',lineJoin:'round'}
+ L.polyline([start,end],{...line,color:'#fff',weight:7,opacity:.85}).addTo(group)
+ L.polyline([start,end],{...line,color,weight:4,opacity:1,dashArray:visited?null:optional?'1 8':'8 8',className:visited?'completedLeg':'futureLeg'}).addTo(group)
+ const a=leaflet.project(start,16),b=leaflet.project(end,16)
+ const angle=Math.atan2(b.y-a.y,b.x-a.x)*180/Math.PI
+ const arrow=L.divIcon({className:'routearrow',iconSize:[20,20],html:'<svg width="20" height="20" style="transform:rotate('+angle+'deg)" aria-hidden="true"><path d="M3 2L18 10L3 18L7 10Z" fill="'+color+'" stroke="white" stroke-width="1.7" stroke-linejoin="round"/></svg>'})
+ const mid=leaflet.unproject(a.add(b).divideBy(2),16)
+ L.marker(mid,{icon:arrow,interactive:false,keyboard:false,pane:'overlayPane'}).addTo(group)
+ }
+}
 function showMap(){
+ $('.routekey .option').hidden=d!==5
  const pts=spots[d],fresh=dayShown!==d
  if(fresh){focusIndex=-1;dayShown=d}
  $('#legend').textContent='방문 '+pts.filter((_,j)=>done(d,j)).length+'  ·  예정 '+pts.filter((_,j)=>!done(d,j)).length
  if(window.L){
  if(!leaflet){
- leaflet=L.map('tiles',{scrollWheelZoom:false,attributionControl:true}).setView([22.28,114.18],14)
+ leaflet=L.map('tiles',{zoomSnap:0.25,scrollWheelZoom:false,attributionControl:true}).setView([22.28,114.18],14)
  leaflet.attributionControl.setPrefix(false)
  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>'}).addTo(leaflet)
  group=L.layerGroup().addTo(leaflet)
@@ -203,6 +227,7 @@ function showMap(){
  pts.forEach(([x,y],j)=>{const k=x+','+y;if(!grouped.has(k))grouped.set(k,[]);grouped.get(k).push(j)})
  const fit=()=>leaflet.fitBounds(pts.map(p=>p.slice(0,2)),{padding:[32,32],maxZoom:17,animate:false})
  if(fresh)fit()
+ drawConnections(pts)
  $('#allpins').onclick=()=>{focusIndex=-1;fit();showMap()}
  grouped.forEach(js=>{
  const j=js.includes(focusIndex)?focusIndex:(js.find(k=>!done(d,k))??js[0])
