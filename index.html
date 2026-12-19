@@ -107,6 +107,11 @@ details{margin:14px 0;padding:10px 17px 16px}summary{font-weight:700;font-size:1
 #guide.foodOnly .notes>h3,#guide.foodOnly .notes>p,#guide.foodOnly .info,#guide.foodOnly h4{display:none}
 #guide.foodOnly .dishCard{border:0;padding:0}
 @media(max-width:360px){#events .readMore,#food .openMenu{font-size:1rem;gap:7px}#events .readMore span,#food .openMenu span{flex-basis:54px}#guide .notes{padding-inline:15px}.dish{font-size:.91rem}}
+#events .row{display:flex;align-items:center;gap:6px}
+#events .row h3{flex:1;min-width:0;width:auto}
+#events .row input{position:static;flex:0 0 44px}
+#events .readMore{justify-content:space-between}
+#events .readMore strong{min-width:0}
 </style>
 <div class="hotelbar"><a id="hotel" href="https://www.google.com/maps/dir/?api=1&amp;destination=7+Moreton+Terrace+Causeway+Bay+Hong+Kong" target="_blank" rel="noopener noreferrer"><span><b>Elysion Place Hotel</b>7 Moreton Terrace, Causeway Bay</span><strong><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3 10 21 3l-7 18-3-8z"/></svg>숙소 길찾기</strong></a></div><header><div class="cover"><section><small>HONG KONG  /  MACAU</small><h1>홍콩과 마카오</h1><span>12월 19일 – 24일 · 5박 6일</span></section>
 <svg class="art" viewBox="0 0 600 240" preserveAspectRatio="xMaxYMax slice" aria-hidden="true">
@@ -498,7 +503,7 @@ document.querySelectorAll('nav button').forEach((b,j)=>b.onclick=()=>render(j))
 $('#date').textContent=(d+1)+'일차 · 12월 '+(19+d)+'일'+(d===now?'  ·  오늘':'')
 $('h2').textContent=title
 $('.tip').innerHTML='<b>'+['A11 하차 안내','오늘 출발과 예약','입장 전 확인','피크트램 이용 팁','페리 탑승 전 확인','공항 출발 준비'][d]+'</b>'+tip
-$('#events').innerHTML=items.map(([t,name,desc,q,fee],j)=>'<article data-item="'+j+'"><time>'+t+'</time><div><div class="row"><h3><button class="readMore" type="button" aria-haspopup="dialog" aria-controls="guide"><span>상세 ›</span><strong>'+name+'</strong></button></h3><input type="checkbox" aria-label="'+name+' 완료"></div><div class="checkedAt"></div><div class="actions"><span class="cost">'+(fee||'')+'</span><div class="links">'+map(q,d===4&&j===5?'타이파항':'길찾기')+'</div>'+((d===0&&[1,5,10].includes(j))?hotelLink.outerHTML:'')+(d===4&&j===5?map('Macau Outer Harbour Ferry Terminal','외항'):'')+activityLink(j)+(d===2&&j===1?'<a href="https://www.hongkongdisneyland.com/calendars/day/">공식 운영 시간 ↗</a>':'')+'</div></div></article>').join('')
+$('#events').innerHTML=items.map(([t,name,desc,q,fee],j)=>'<article data-item="'+j+'"><time>'+t+'</time><div><div class="row"><h3><button class="readMore" type="button" aria-haspopup="dialog" aria-controls="guide"><strong>'+name+'</strong><span>상세 ›</span></button></h3><input type="checkbox" aria-label="'+name+' 완료"></div><div class="checkedAt"></div><div class="actions"><span class="cost">'+(fee||'')+'</span><div class="links">'+map(q,d===4&&j===5?'타이파항':'길찾기')+'</div>'+((d===0&&[1,5,10].includes(j))?hotelLink.outerHTML:'')+(d===4&&j===5?map('Macau Outer Harbour Ferry Terminal','외항'):'')+activityLink(j)+(d===2&&j===1?'<a href="https://www.hongkongdisneyland.com/calendars/day/">공식 운영 시간 ↗</a>':'')+'</div></div></article>').join('')
 document.querySelectorAll('article input').forEach((el,j)=>{
 el.checked=done(d,j)
 el.disabled=viewer||!!shared&&(!connected||busy)
