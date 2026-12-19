@@ -21,8 +21,15 @@ details{margin:14px 0;padding:10px 17px 16px}summary{font-weight:700;font-size:1
 @media(min-width:800px){.cover{min-height:165px}h1{font-size:2.25rem}main{padding-left:146px;position:relative}.jump{position:fixed;left:max(14px,calc(50% - 382px));top:270px;bottom:auto;transform:none;width:121px;flex-direction:column;border-radius:22px;box-shadow:none}.jump button{flex-direction:row;gap:9px;font-size:1rem;border-radius:17px;min-height:52px}.jump svg{width:20px}#events,details{padding-inline:24px}}
 @media(max-height:510px) and (min-width:800px){.jump{top:95px}}
 @media(max-width:799px) and (orientation:landscape){main,nav{padding-inline:max(18px,env(safe-area-inset-left),env(safe-area-inset-right))}}
+.hotelbar{position:sticky;top:0;z-index:5;background:var(--main);padding-top:env(safe-area-inset-top)}
+.hotelbar a{max-width:780px;margin:auto;display:flex;justify-content:space-between;color:white;gap:8px;min-height:52px;padding:5px 16px;text-align:left}
+.hotelbar span{display:block;font-size:.79rem;line-height:1.35;font-weight:500}.hotelbar b{display:block;font-size:.89rem}
+.hotelbar strong{display:flex;align-items:center;gap:5px;font-size:.91rem;white-space:nowrap}
+.hotelbar svg{width:18px;height:18px}.cover{padding-top:18px}.bar{top:var(--hotel-height,52px)}article{scroll-margin-top:calc(var(--hotel-height,52px) + 98px)}
+@media(min-width:800px){.jump{top:calc(262px + var(--hotel-height,52px))}}
+@media(max-height:560px) and (min-width:800px){.jump{top:calc(82px + var(--hotel-height,52px))}}
 </style>
-<header><div class="cover"><section><small>HONG KONG  /  MACAU</small><h1>홍콩과 마카오</h1><span>12월 19일 – 24일 · 5박 6일</span></section>
+<div class="hotelbar"><a id="hotel" href="https://www.google.com/maps/dir/?api=1&amp;destination=7+Moreton+Terrace+Causeway+Bay+Hong+Kong" target="_blank" rel="noopener noreferrer"><span><b>Elysion Place Hotel</b>7 Moreton Terrace, Causeway Bay</span><strong><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3 10 21 3l-7 18-3-8z"/></svg>숙소 길찾기</strong></a></div><header><div class="cover"><section><small>HONG KONG  /  MACAU</small><h1>홍콩과 마카오</h1><span>12월 19일 – 24일 · 5박 6일</span></section>
 <svg class="art" viewBox="0 0 600 240" preserveAspectRatio="xMaxYMax slice" aria-hidden="true">
 <defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#265476"/><stop offset=".65" stop-color="#ff9571"/><stop offset="1" stop-color="#ffd28b"/></linearGradient><linearGradient id="fade"><stop stop-color="#102e42"/><stop offset="1" stop-color="#102e42" stop-opacity="0"/></linearGradient><pattern id="win" width="9" height="12" patternUnits="userSpaceOnUse"><rect width="9" height="12" fill="#15364b"/><path stroke="#ffca86" d="M2 2h3m-2 5h2"/></pattern></defs>
 <path fill="url(#sky)" d="M0 0h600v190H0z"/><circle fill="#ffe4a5" cx="397" cy="103" r="49"/><path fill="#80546a" d="M0 130l99-48 38 18 71-25 84 50 64-9 51 21 121-59 72 42v68H0"/><g id="city"></g>
@@ -37,10 +44,15 @@ details{margin:14px 0;padding:10px 17px 16px}summary{font-weight:700;font-size:1
 <details open id="ride"><summary>교통과 결제</summary><p>홍콩 MTR은 각자 같은 카드로 입장과 퇴장. A11은 앞문에서 승차할 때 한 번, 트램은 뒷문으로 타고 앞문으로 내릴 때 한 번 결제. 해외 결제를 켠 비접촉 Visa를 준비하세요.</p><p>마카오는 버스용 잔돈을 따로 준비하고, 택시는 타기 전에 결제 수단을 확인하세요. HKD를 받는 가게에서도 거스름돈은 MOP로 받을 수 있어요.</p><a href="https://www.hktramways.com/en/schedules-fares">트램 요금 ↗</a> · <a href="https://www.mtr.com.hk/en/customer/jp/index.php">MTR 경로 ↗</a></details>
 <footer>홍콩 현지 시각 기준 · 시간과 가격은 예상치입니다. 실제 티켓과 당일 운영 공지를 우선하세요. 체크 기록은 이 브라우저에만 저장됩니다.</footer></aside></div></main>
 <script>
+const hotelLink=document.getElementById('hotel').cloneNode(false)
+hotelLink.removeAttribute('id')
+hotelLink.className='map'
+hotelLink.innerHTML=document.querySelector('#hotel strong').innerHTML
+new ResizeObserver(([entry])=>document.documentElement.style.setProperty('--hotel-height',entry.target.offsetHeight+'px')).observe(document.querySelector('.hotelbar'))
 const days=[
 ["코즈웨이베이 · 완차이","A11에서 Sugar Street를 지나면 하차벨을 누르세요. 다음 정류장 Victoria Park, Causeway Road (維多利亞公園)에서 내립니다.",[249,429,"A11과 트램 왕복 약 $49 + 식사·간식 $200~380"],[
 ["08:00","A11 공항버스","North Point Ferry Pier 방면. 캐리어는 1층 선반에 두고 하차할 때 챙기기. 도착에 맞춰 오전 시간을 조정하세요.","Victoria Park Causeway Road bus stop Hong Kong","HK$41.9"],
-["09:30","숙소에 짐 맡기기","예약 화면을 보여주세요. “Can we leave our luggage here until check-in?” 보관증은 사진으로 남기기."],
+["09:30","숙소에 짐 맡기기","銅鑼灣愛麗舍酒店 · 프런트에 예약 화면을 보여주세요. “Can we leave our luggage here until check-in?” 보관증은 사진으로 남기기."],
 ["10:00","빅토리아 파크","도심 속 산책로를 따라 틴하우 쪽으로 걸어요. 11시부터 열리는 상품 박람회는 선택. 공원 산책과 별도예요.","Victoria Park Causeway Bay","무료"],
 ["11:00","시스터 와에서 브런치","맑은 양지 국수에 만두를 나눠 먹기. 완탕면이 좋으면 하이산 플레이스 호흥키로 바로 가세요.","Sister Wah 13 Electric Road Tin Hau","HK$60~100"],
 ["12:00","코즈웨이베이 거리 산책","소고 앞 횡단보도 → 패터슨 스트리트 → 하이산 플레이스 → 타임스퀘어. 13시 반쯤 카페에서 쉬기.","SOGO Causeway Bay","간식 HK$30~60"],
@@ -122,7 +134,7 @@ document.querySelectorAll('nav button').forEach((b,j)=>b.onclick=()=>render(j))
 $('#date').textContent='DAY 0'+(d+1)+'  /  DEC '+(19+d)+(d===now?'  ·  오늘':'')
 $('h2').textContent=title
 $('.tip').innerHTML='<b>'+['A11 하차 안내','야경 포인트','입장 전 확인','피크트램 이용 팁','페리 탑승 전 확인','공항 출발 준비'][d]+'</b>'+tip
-$('#events').innerHTML=items.map(([t,name,desc,q,fee],j)=>'<article><time>'+t+'</time><div><div class="row"><h3>'+name+'</h3><input type="checkbox" aria-label="'+name+' 완료"></div><p>'+desc+'</p><div class="row"><span class="cost">'+(fee||'')+'</span>'+map(q,d===4&&j===5?'타이파항':'길찾기')+'</div>'+(d===4&&j===5?map('Macau Outer Harbour Ferry Terminal','외항'):'')+(d===2&&j===1?'<a href="https://www.hongkongdisneyland.com/calendars/day/">공식 운영 시간 ↗</a>':'')+'</div></article>').join('')
+$('#events').innerHTML=items.map(([t,name,desc,q,fee],j)=>'<article><time>'+t+'</time><div><div class="row"><h3>'+name+'</h3><input type="checkbox" aria-label="'+name+' 완료"></div><p>'+desc+'</p><div class="row"><span class="cost">'+(fee||'')+'</span>'+map(q,d===4&&j===5?'타이파항':'길찾기')+'</div>'+((d===0&&[1,5,10].includes(j))?hotelLink.outerHTML:'')+(d===4&&j===5?map('Macau Outer Harbour Ferry Terminal','외항'):'')+(d===2&&j===1?'<a href="https://www.hongkongdisneyland.com/calendars/day/">공식 운영 시간 ↗</a>':'')+'</div></article>').join('')
 document.querySelectorAll('article input').forEach((el,j)=>{
 let key='hk26-day'+d+'-'+j
 try{el.checked=localStorage.getItem(key)==='1'}catch{}
