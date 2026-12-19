@@ -1,5 +1,17 @@
 <!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#102e42"><meta name="robots" content="noindex,nofollow"><title>홍콩과 마카오 · 6일 여행 수첩</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="anonymous">
+<script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin="anonymous"></script>
 <style>
+#sync{display:block;font-size:.82rem;color:var(--label-2);margin:4px 0 12px}
+#tiles{height:clamp(235px,38dvh,440px);border-radius:18px;isolation:isolate;z-index:0;scroll-margin-top:calc(82px + var(--hotel-height,52px));background:#ccdce0;color:#142838}
+#tiles a{min-height:0;min-width:0;display:inline-block}
+#tiles .leaflet-control-zoom a{display:block;width:40px;height:40px;line-height:40px}
+#tiles .leaflet-control-attribution a{display:inline;color:#084c79}
+.pin,.place,.loc,#selected{display:flex;align-items:center;gap:10px}
+.pin{justify-content:center}.pin b,.loc b{display:grid;place-items:center;border-radius:50%;min-width:32px;height:32px;background:#075cb7;color:white;font:bold 14px system-ui}
+.pin b{border:2px solid white;box-shadow:0 2px 6px #14283870}.pin b.focus{outline:3px solid #ffac39}
+.pin .yes,.loc .yes{background:#05704b}.loc{text-align:left;justify-content:start;padding:10px 0;flex:1;color:var(--label);font-size:1rem}.loc small{display:block;color:var(--label-2);font:400 .83rem system-ui;letter-spacing:0}
+.place{border-bottom:1px solid var(--line)}.visit{font-size:1.5rem}.visit[aria-pressed=true]{color:var(--accent)}#legend,#allpins{font-size:.91rem}#selected{padding:12px;justify-content:space-between;flex-wrap:wrap;background:var(--bg-cell);border-radius:16px;margin:10px 0}#selected p,#atlas>p{font-size:.84rem;margin:3px 0}#places{margin-top:12px}#atlas a.map{white-space:nowrap}
 :root{color-scheme:light dark;--bg-grouped:#f2f2f7;--bg-cell:#fff;--label:#171c25;--label-2:#535e70;--accent:#005ab7;--soft:#e6f1ff;--line:#d9dfe8;--main:#075cb7;--muted:#647285}
 @media(prefers-color-scheme:dark){:root{--bg-grouped:#101114;--bg-cell:#202126;--label:#f9f9fc;--label-2:#c1c6d2;--accent:#86c3ff;--soft:#19344f;--line:#41444d;--muted:#a8acbb}}
 *{box-sizing:border-box}body{margin:0;background:var(--bg-grouped);color:var(--label);font:1.0625rem/1.52 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo",system-ui,sans-serif;word-break:keep-all;overflow-wrap:anywhere;letter-spacing:-.025em}
@@ -38,11 +50,11 @@ details{margin:14px 0;padding:10px 17px 16px}summary{font-weight:700;font-size:1
 <path fill="#102e42" d="M286 200l122 3-18 13h-84zM339 87h3v119h-3zm40 33h3v85h-3z"/><path fill="#e54e35" stroke="#862638" d="M342 91q-55 27-48 86l48 16zm40 30q-33 25-32 61l32 12z"/><path fill="none" stroke="#982a33" stroke-width="2" d="M315 113l27 1m-41 19 41 4m-48 17 48 8m-48 9 48 14m18-40 22 3m-30 13 30 8"/><path fill="url(#fade)" d="M0 0h200v240H0z"/></svg></div></header>
 <div class="bar"><nav aria-label="날짜 선택"></nav></div>
 <main><div class="row"><div><div class="tag" id="date"></div><h2></h2></div><button id="today">오늘</button></div>
-<div class="tip"></div><div class="jump" role="group" aria-label="메뉴"><button aria-controls="plan"><svg viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3v4m12-4v4M3 10h18M5 5h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2M7 15l3 3 6-5"/></svg>일정</button><button aria-controls="food"><svg viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 3v6q0 4 4 4t4-4V3M8 3v18M20 21V3q-5 2-5 11h5"/></svg>맛집</button><button aria-controls="cash"><svg viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 8H5a2 2 0 0 1 0-4h13v4M3 6v12q0 2 2 2h15V8M21 12h-6v4h6z"/></svg>예산</button><button aria-controls="ride"><svg viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 17l-2 4m16-4 2 4M4 12h16M12 4v8M7 15h1m8 0h1M8 4h8q4 0 4 4v8q0 2-2 2H6q-2 0-2-2V8q0-4 4-4z"/></svg>교통</button></div><div class="grid"><div id="plan"><div class="row"><button id="next">다음 일정 ↓</button><span id="progress" aria-live="polite"></span></div><div id="meter"><div></div></div><div id="events"></div></div>
+<span id="sync"></span><button id="importOld" hidden>기존 체크를 일행과 공유하기</button><div class="tip"></div><div class="jump" role="group" aria-label="메뉴"><button aria-controls="plan"><svg viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3v4m12-4v4M3 10h18M5 5h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2M7 15l3 3 6-5"/></svg>일정</button><button aria-controls="food"><svg viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 3v6q0 4 4 4t4-4V3M8 3v18M20 21V3q-5 2-5 11h5"/></svg>맛집</button><button aria-controls="cash"><svg viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 8H5a2 2 0 0 1 0-4h13v4M3 6v12q0 2 2 2h15V8M21 12h-6v4h6z"/></svg>예산</button><button aria-controls="atlas"><svg viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linejoin="round"><path d="M2 5l7-3 6 3 7-3v17l-7 3-6-3-7 3zm7-3v17m6-14v17"/></svg>지도</button></div><div class="grid"><div id="plan"><div class="row"><button id="next">다음 일정 ↓</button><span id="progress" aria-live="polite"></span></div><div id="meter"><div></div></div><div id="events"></div></div>
 <aside><details open id="food"><summary>맛집 후보</summary><div></div></details>
 <details open id="cash"><summary>하루 예산</summary><p id="desc"></p><label>인원 <input type="number" inputmode="numeric" id="num" min="1" max="99" value="4"> 명</label><label>1 HKD ≈ <input type="number" inputmode="numeric" id="rate" min="1" value="200"> 원</label><strong id="total"></strong><p id="single"></p><p>식비·교통·예정 입장료 기준 추정치. 항공·숙박·쇼핑·기념품·eSIM과 미리 산 디즈니 입장권·페리표 제외. 환율은 수수료 여유를 둔 계획값.</p></details>
-<details open id="ride"><summary>교통과 결제</summary><p>홍콩 MTR은 각자 같은 카드로 입장과 퇴장. A11은 앞문에서 승차할 때 한 번, 트램은 뒷문으로 타고 앞문으로 내릴 때 한 번 결제. 해외 결제를 켠 비접촉 Visa를 준비하세요.</p><p>마카오는 버스용 잔돈을 따로 준비하고, 택시는 타기 전에 결제 수단을 확인하세요. HKD를 받는 가게에서도 거스름돈은 MOP로 받을 수 있어요.</p><a href="https://www.hktramways.com/en/schedules-fares">트램 요금 ↗</a> · <a href="https://www.mtr.com.hk/en/customer/jp/index.php">MTR 경로 ↗</a></details>
-<footer>홍콩 현지 시각 기준 · 시간과 가격은 예상치입니다. 실제 티켓과 당일 운영 공지를 우선하세요. 체크 기록은 이 브라우저에만 저장됩니다.</footer></aside></div></main>
+<section id="atlas" hidden><div class="row"><b id="legend"></b><button id="allpins">전체 보기</button></div><div id="tiles" aria-label="날짜별 방문 지도"></div><div id="selected"></div><p>파란색은 예정, 초록색은 완료예요. 일정별 대표 위치를 표시했어요. 같은 장소의 여러 일정은 아래 목록에서 선택하세요.</p><div id="places"></div></section>
+<footer>홍콩 현지 시각 기준 · 시간과 가격은 예상치입니다. 실제 티켓과 당일 운영 공지를 우선하세요. 일행 링크를 열면 체크 기록을 함께 사용해요. 링크를 받은 누구나 변경할 수 있으니 일행에게만 공유하세요.</footer></aside></div></main>
 <script>
 const hotelLink=document.getElementById('hotel').cloneNode(false)
 hotelLink.removeAttribute('id')
@@ -110,7 +122,106 @@ for(let i=0;i<100;i++)$('#sea').innerHTML+='<path stroke="'+(i%3?'#529193':'#ffb
 const local=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Hong_Kong'}).format(new Date())
 const now=days.findIndex((_,i)=>local==='2026-12-'+(19+i))
 let d=0
-function map(q,t='길찾기'){return q?'<a class="map" target="_blank" rel="noopener noreferrer" href="https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(q+(d===4||q.includes('Hong Kong')?'':' Hong Kong'))+'"><svg viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10 21 3l-7 18-3-8z"/></svg>'+t+'</a>':''}
+const hotel=[22.27920,114.18929,'숙소'],airport=[22.315,113.936,'홍콩 국제공항'],ferry=[22.2894,114.1521,'셩완 페리 터미널']
+const spots=[
+[[22.2801,114.1882,'빅토리아 파크 정류장'],hotel,[22.282,114.1886,'빅토리아 파크'],[22.2843,114.192,'시스터 와'],[22.2804,114.1845,'소고백화점'],hotel,[22.2781,114.1857,'리 가든스'],[22.2806,114.1854,'패터슨 스트리트'],[22.278,114.1754,'캄스 로스트 구스'],[22.2827,114.176,'완차이 해안'],hotel],
+[[22.3193,114.1694,'몽콕역'],[22.3178,114.171,'스니커즈 거리'],[22.2936,114.1744,'K11 MUSEA'],[22.2931,114.174,'스타의 거리'],[22.2935,114.171,'침사추이 해안'],[22.3066,114.1698,'템플 스트리트'],[22.305,114.1717,'조던역']],
+[[22.3155,114.0453,'디즈니랜드역'],[22.313,114.0441,'파크 입구'],[22.3126,114.0411,'월드 오브 프로즌'],[22.3132,114.042,'로열 뱅큇 홀'],[22.30976,114.04118,'미스틱 매너'],[22.3121,114.0422,'캐슬'],[22.3155,114.0453,'디즈니랜드역']],
+[[22.28396,114.15025,'만모 사원'],[22.2814,114.154,'타이쿤'],[22.2777,114.159,'피크트램 하부역'],[22.2713,114.1499,'스카이 테라스 428'],[22.2814,114.1597,'황후상 광장'],[22.2809,114.1556,'란콰이퐁']],
+[ferry,[22.1974,113.5593,'마카오 외항'],[22.1935,113.5397,'세나도 광장'],[22.1535,113.5566,'쿤하 거리'],[22.1473,113.56,'베네시안'],[22.163,113.574,'타이파항 · 표 확인'],ferry],
+[hotel,[22.2788,114.1916,'타이항'],[22.2796,114.1839,'하이산 플레이스'],airport,[22.256,113.904,'옹핑 · 선택']]
+]
+let requestNo=0,reading=false,leaflet,group,dayShown=-1,focusIndex=-1,markers=[],remote={},connected=false,busy=false,failed=false
+const localGet=k=>{try{return localStorage.getItem(k)}catch{return null}}
+function localSet(k,v){try{localStorage.setItem(k,v)}catch{}}
+const invite=new URLSearchParams(location.hash.slice(1)).get('group')
+const shared=/^[a-f0-9]{48}$/.test(invite)?invite:localGet('hk-invite-v4')
+if(invite&&invite===shared)history.replaceState(null,'',location.pathname+location.search)
+const stateText=t=>$('#sync').textContent=t
+const done=(i,j)=>shared?remote[i+'-'+j]===true:localGet('hk26-day'+i+'-'+j)==='1'
+function redraw(){
+ document.querySelectorAll('article input').forEach((el,j)=>{el.checked=done(d,j);el.disabled=!!shared&&(!connected||busy)})
+ progress()
+ if(!$('#atlas').hidden)showMap()
+}
+async function sync(id=null,value=null){
+ if(!shared||busy||(reading&&id===null))return
+ const seq=++requestNo;reading=id===null;busy=id!==null
+ if(id!==null){stateText('일행과 공유 중…');document.querySelectorAll('article input,.visit').forEach(el=>el.disabled=true)}
+ const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),12000)
+ try{
+ const res=await fetch('https://lrxappazpitczyquaigo.supabase.co/rest/v1/rpc/trip_state',{method:'POST',signal:ctrl.signal,headers:{apikey:'sb_publishable_9h1tpz9C2BFI9BLar6K2ZQ_li_pcdax','Content-Type':'application/json'},body:JSON.stringify({p_key:shared,p_id:id,p_done:value})})
+ if(!res.ok)throw Error(res.status)
+ const data=await res.json()
+ if(seq!==requestNo)return
+ if(typeof data?.['0-0']!=='boolean')throw Error()
+ if(!connected)localSet('hk-invite-v4',shared)
+ let change=!connected||failed||id!==null||Object.keys(data).some(k=>remote[k]!==data[k])
+ remote=data;connected=true;failed=false;busy=false
+ stateText('일행과 공유 중 · 5초마다 확인')
+ if(change)redraw()
+ if(!localGet('hk-imported')&&!Object.values(data).some(Boolean)&&days.some((day,i)=>day[3].some((v,j)=>localGet('hk26-day'+i+'-'+j)==='1')))$('#importOld').hidden=false
+ else if(!importing)$('#importOld').hidden=true
+ }catch(e){if(seq!==requestNo)return;failed=true;busy=false;connected=false;stateText(id!==null?'저장 확인 실패 · 자동 재연결 중':'일행 연결 실패 · 다시 연결 중');redraw()}
+ finally{clearTimeout(timer);if(seq===requestNo)reading=false}
+}
+function toggle(j,value){
+ if(shared){if(!connected||busy){redraw();return}sync(d+'-'+j,value)}
+ else{localSet('hk26-day'+d+'-'+j,value?'1':'0');redraw()}
+}
+function showMap(){
+ const pts=spots[d],fresh=dayShown!==d
+ if(fresh){focusIndex=-1;dayShown=d}
+ $('#legend').textContent='방문 '+pts.filter((_,j)=>done(d,j)).length+'  ·  예정 '+pts.filter((_,j)=>!done(d,j)).length
+ if(window.L){
+ if(!leaflet){
+ leaflet=L.map('tiles',{scrollWheelZoom:false,attributionControl:true}).setView([22.28,114.18],14)
+ leaflet.attributionControl.setPrefix(false)
+ L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>'}).addTo(leaflet)
+ group=L.layerGroup().addTo(leaflet)
+ }
+ leaflet.invalidateSize();group.clearLayers()
+ const grouped=new Map()
+ pts.forEach(([x,y],j)=>{const k=x+','+y;if(!grouped.has(k))grouped.set(k,[]);grouped.get(k).push(j)})
+ const fit=()=>leaflet.fitBounds(pts.map(p=>p.slice(0,2)),{padding:[32,32],maxZoom:17,animate:false})
+ if(fresh)fit()
+ $('#allpins').onclick=()=>{focusIndex=-1;fit();showMap()}
+ grouped.forEach(js=>{
+ const j=js.includes(focusIndex)?focusIndex:(js.find(k=>!done(d,k))??js[0])
+ const icon=L.divIcon({className:'pin',iconSize:[40,40],html:'<b class="'+(done(d,j)?'yes':'')+(js.includes(focusIndex)?' focus':'')+'">'+(done(d,j)?'✓ ':'')+(j+1)+'</b>'})
+ const m=L.marker(pts[j].slice(0,2),{icon,title:pts[j][2],zIndexOffset:js.includes(focusIndex)?900:0}).addTo(group).on('click',()=>selectPoint(j,false))
+ js.forEach(k=>markers[k]=m)
+ })
+ }else{$('#tiles').textContent='지도를 불러오지 못했어요. 아래 장소별 길찾기를 이용하세요.'}
+ $('#places').innerHTML=pts.map(([x,y,title],j)=>'<div class="place"><button class="loc" data-point="'+j+'"><b class="'+(done(d,j)?'yes':'')+'">'+(j+1)+'</b><span>'+title+'<small>'+$day()[3][j][0]+' · '+(done(d,j)?'방문 완료':'방문 예정')+'</small></span></button><button class="visit" data-visit="'+j+'" aria-pressed="'+done(d,j)+'" aria-label="'+title+' 완료" '+(shared&&!connected?'disabled':'')+'>'+(done(d,j)?'✓':'○')+'</button></div>').join('')
+ const k=focusIndex>=0?focusIndex:Math.max(0,pts.findIndex((_,j)=>!done(d,j)))
+ const item=$day()[3][k],dest=pts[k]===hotel?hotelLink.outerHTML:map(item[3]||pts[k].slice(0,2).join(','),'길찾기')
+ $('#selected').innerHTML='<div><b>'+(k+1)+'. '+pts[k][2]+'</b><p>'+item[0]+' · '+item[1]+'</p></div>'+dest
+ if(d===4&&k===5)$('#selected').innerHTML+=map('Macau Outer Harbour Ferry Terminal','외항')
+}
+function selectPoint(j,zoom){
+ focusIndex=j;showMap()
+ if(leaflet){leaflet.setView(spots[d][j].slice(0,2),zoom?17:leaflet.getZoom(),{animate:false})}
+ $('#tiles').scrollIntoView({block:'start'})
+}
+$('#places').onclick=e=>{let b=e.target.closest('button');if(!b)return;if(b.dataset.point!=null)selectPoint(+b.dataset.point,true);else{let j=+b.dataset.visit;toggle(j,!done(d,j))}}
+
+let importing=false
+$('#importOld').onclick=async()=>{
+ if(importing||busy||!connected)return
+ importing=true;$('#importOld').disabled=true
+ for(const [i,day] of days.entries()){
+ for(const [j] of day[3].entries()){
+ if(localGet('hk26-day'+i+'-'+j)==='1'&&!done(i,j))await sync(i+'-'+j,true)
+ if(!connected)break
+ }
+ if(!connected)break
+ }
+ if(connected){localSet('hk-imported','1');$('#importOld').hidden=true}
+ importing=false;$('#importOld').disabled=false
+}
+
+function map(q,t='길찾기'){return q?'<a class="map" target="_blank" rel="noopener noreferrer" href="https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(q+(d===4||/^[0-9]/.test(q)||q.includes('Hong Kong')?'':' Hong Kong'))+'"><svg viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10 21 3l-7 18-3-8z"/></svg>'+t+'</a>':''}
 function cost(){
 let [lo,hi]=$day()[2],n=Math.min(99,Math.max(1,Math.round(+$('#num').value))),r=Math.max(1,+$('#rate').value),f=v=>Math.round(v*r*n).toLocaleString('ko-KR')
 $('#total').textContent=n+'인 '+f(lo)+'~'+f(hi)+'원'
@@ -131,18 +242,18 @@ d=i
 let [title,tip,budget,items,food]=days[d]
 $('nav').innerHTML=days.map((_,j)=>'<button aria-pressed="'+(d===j)+'" class="'+(d===j?'active':'')+'"><b>'+(19+j)+'</b>'+('토일월화수목'[j])+'</button>').join('')
 document.querySelectorAll('nav button').forEach((b,j)=>b.onclick=()=>render(j))
-$('#date').textContent='DAY 0'+(d+1)+'  /  DEC '+(19+d)+(d===now?'  ·  오늘':'')
+$('#date').textContent=(d+1)+'일차 · 12월 '+(19+d)+'일'+(d===now?'  ·  오늘':'')
 $('h2').textContent=title
 $('.tip').innerHTML='<b>'+['A11 하차 안내','야경 포인트','입장 전 확인','피크트램 이용 팁','페리 탑승 전 확인','공항 출발 준비'][d]+'</b>'+tip
 $('#events').innerHTML=items.map(([t,name,desc,q,fee],j)=>'<article><time>'+t+'</time><div><div class="row"><h3>'+name+'</h3><input type="checkbox" aria-label="'+name+' 완료"></div><p>'+desc+'</p><div class="row"><span class="cost">'+(fee||'')+'</span>'+map(q,d===4&&j===5?'타이파항':'길찾기')+'</div>'+((d===0&&[1,5,10].includes(j))?hotelLink.outerHTML:'')+(d===4&&j===5?map('Macau Outer Harbour Ferry Terminal','외항'):'')+(d===2&&j===1?'<a href="https://www.hongkongdisneyland.com/calendars/day/">공식 운영 시간 ↗</a>':'')+'</div></article>').join('')
 document.querySelectorAll('article input').forEach((el,j)=>{
-let key='hk26-day'+d+'-'+j
-try{el.checked=localStorage.getItem(key)==='1'}catch{}
-el.onchange=()=>{try{localStorage.setItem(key,+el.checked)}catch{}progress()}
+el.checked=done(d,j)
+el.disabled=!!shared&&(!connected||busy)
+el.onchange=()=>toggle(j,el.checked)
 })
 $('#food div').innerHTML=food.map(([name,desc,q])=>'<section><b>'+name+'</b><p>'+desc+'</p>'+map(q)+'</section>').join('')
 $('#desc').textContent=budget[2]
-progress();cost();window.scrollTo(0,0)
+progress();cost();if(!$("#atlas").hidden)showMap();window.scrollTo(0,0)
 }
 $('#num').oninput=$('#rate').oninput=cost
 $('#today').textContent=now<0?'첫날':'오늘'
@@ -157,10 +268,16 @@ el.setAttribute('aria-pressed',chosen)
 panel.hidden=!chosen
 if(chosen&&panel.tagName==='DETAILS')panel.open=true
 })
-$('.tip').hidden=b!==menus[0]
+$('.tip').hidden=b!==menus[0];if(b===menus[3])showMap()
 window.scrollTo(0,0)
 }
 menus.forEach(b=>b.onclick=()=>switchTo(b))
 switchTo(menus[0])
 render(Math.max(0,now))
+if(shared){
+stateText('일행 기록 확인 중…');sync()
+setInterval(()=>{if(!document.hidden)sync()},5000)
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync()})
+}else stateText('개인 기록 · 함께 쓰려면 일행 링크로 접속하세요')
+window.addEventListener('load',()=>{if(!$('#atlas').hidden)showMap()})
 </script></html>
