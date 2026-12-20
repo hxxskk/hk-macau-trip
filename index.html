@@ -72,8 +72,7 @@ main{padding:20px 16px calc(112px + env(safe-area-inset-bottom))}.row,summary{di
 @supports(backdrop-filter:blur(16px)){@media(prefers-reduced-transparency:no-preference){.jump,.bar{background:color-mix(in srgb,var(--bg-cell) 94%,transparent);backdrop-filter:blur(22px)}}}
 #plan>.row{font-size:.93rem}#progress{color:var(--label-2);font-size:.875rem}#meter{height:5px;background:var(--line);border-radius:8px;margin:10px 0 15px}#meter div{background:var(--accent);height:100%;border-radius:8px}
 #events,details{background:var(--bg-cell);border-radius:22px;padding:0 16px}article{padding:13px 0 16px;position:relative;scroll-margin:98px 0 124px}article+article,details section{border-top:1px solid var(--line)}time,.cost{color:var(--accent);font-size:.89rem;font-weight:650;font-variant-numeric:tabular-nums}article time{display:inline-block;margin-bottom:2px}article.next time:after{content:'  ·  다음 일정';white-space:pre}h3{font-size:1.16rem;line-height:1.4;margin:0;letter-spacing:-.04em;padding-right:40px}
-article input{position:absolute;top:15px;right:-6px;appearance:none;margin:0;width:44px;height:44px;display:grid;place-items:center}#events article input[type=checkbox]{-webkit-appearance:none;appearance:none;border:0;padding:0;background:radial-gradient(circle,transparent 11.5px,var(--muted) 12px 13.5px,transparent 14px);opacity:1}
-#events article input[type=checkbox]:checked{background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Ccircle cx='14' cy='14' r='14' fill='%23005bbb'/%3E%3Cpath d='M7 14l5 5 9-10' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E") center/28px 28px no-repeat}
+article input{position:absolute;top:15px;right:-6px;appearance:none;margin:0;width:44px;height:44px;display:grid;place-items:center}
 article:has(:checked) h3{color:var(--label-2);text-decoration:line-through}p{color:var(--label-2);margin:6px 0 12px}.cost{color:var(--label-2)}.map,#next{font-size:.93rem;border-radius:24px;background:var(--soft);padding:0 16px;gap:6px}.map svg{width:17px;height:17px}article.next .map,#next{color:white;background:var(--main)}article .row:has(.cost:empty):not(:has(a)){display:none}#next{min-height:44px}#next[hidden],[hidden]{display:none!important}
 details{margin:14px 0;padding:10px 17px 16px}summary{font-weight:700;font-size:1.16rem}summary:after{content:'+'}summary::-webkit-details-marker{display:none}details[open] summary:after{content:'−'}details section{padding:16px 0}#total{display:block;font-size:1.25rem;margin-top:18px;font-variant-numeric:tabular-nums}label{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:12px 0}input[type=number]{width:106px;padding:8px;border:1px solid var(--line);border-radius:11px;background:var(--bg-grouped);text-align:right}footer{font-size:.84rem;color:var(--label-2);margin:16px 2px}
 @media(max-width:370px){main{padding-inline:12px}.cover{padding-left:14px}h1{font-size:1.54rem}.art{width:60%}h2{font-size:1.27rem}.map{padding-inline:11px}}
@@ -114,6 +113,16 @@ details{margin:14px 0;padding:10px 17px 16px}summary{font-weight:700;font-size:1
 #events .readMore{justify-content:space-between}
 #events .readMore strong{min-width:0}
 .allergy{background:#fff1db;color:#793700;font-size:.91rem;line-height:1.5;padding:10px 12px;border-radius:12px;margin:8px 0;overflow-wrap:anywhere}.allergy.avoid{background:#ffebec;color:#961126}.allergy b{display:block}.allergy details{background:transparent;padding:0;margin:0;border:0}.allergy summary{color:inherit;font-size:1rem}.allergy blockquote{margin:8px 0;padding:12px;background:white;color:#241717;font-size:1.16rem;word-break:normal;border-radius:10px}.allergy summary:after{color:inherit}
+
+.tickWrap,button.visit{position:relative;display:grid;place-items:center;width:44px;height:44px;flex:0 0 44px;padding:0}
+#events .tickWrap input[type=checkbox]{position:absolute;inset:0;opacity:0;margin:0;appearance:none;-webkit-appearance:none}
+.tickIcon{width:32px;height:32px;pointer-events:none}
+.tickIcon circle{fill:none;stroke:var(--muted);stroke-width:2}
+.tickIcon path{display:none;fill:none;stroke:white;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.tickWrap input:checked+.tickIcon circle,.visit[aria-pressed=true] circle{fill:#005bbb;stroke:#005bbb}
+.tickWrap input:checked+.tickIcon path,.visit[aria-pressed=true] path{display:block}
+.tickWrap input:focus-visible+.tickIcon{outline:2px solid var(--accent);outline-offset:2px;border-radius:50%}
+.pin b.yes{display:flex;width:36px;height:36px;align-items:center;justify-content:center;gap:1px;font-size:12px}
 </style>
 <div class="hotelbar"><a id="hotel" href="https://www.google.com/maps/dir/?api=1&amp;destination=7+Moreton+Terrace+Causeway+Bay+Hong+Kong" target="_blank" rel="noopener noreferrer"><span><b>Elysion Place Hotel</b>7 Moreton Terrace, Causeway Bay</span><strong><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3 10 21 3l-7 18-3-8z"/></svg>숙소 길찾기</strong></a></div><header><div class="cover"><section><small>HONG KONG  /  MACAU</small><h1>홍콩과 마카오</h1><span>12월 19일 – 24일 · 5박 6일</span></section>
 <svg class="art" viewBox="0 0 600 240" preserveAspectRatio="xMaxYMax slice" aria-hidden="true">
@@ -135,6 +144,7 @@ hotelLink.removeAttribute('id')
 hotelLink.className='map'
 hotelLink.innerHTML=document.querySelector('#hotel strong').innerHTML
 new ResizeObserver(([entry])=>document.documentElement.style.setProperty('--hotel-height',entry.target.offsetHeight+'px')).observe(document.querySelector('.hotelbar'))
+const tickIcon='<svg class="tickIcon" aria-hidden="true" viewBox="0 0 32 32"><circle cx="16" cy="16" r="14"/><path d="M9 16l5 5 9-10"/></svg>'
 const days=[
 ["코즈웨이베이 · 완차이","A11에서 Sugar Street를 지나면 하차벨을 누르세요. 다음 정류장 Victoria Park, Causeway Road (維多利亞公園)에서 내립니다.",[249,429,"A11과 트램 왕복 약 $49 + 식사·간식 $200~380"],[
 ["08:00","A11 공항버스","North Point Ferry Pier 방면. 캐리어는 1층 선반에 두고 하차할 때 챙기기. 도착에 맞춰 오전 시간을 조정하세요.","Victoria Park Causeway Road bus stop Hong Kong","HK$41.9"],
@@ -313,12 +323,12 @@ function showMap(){
  $('#allpins').onclick=()=>{focusIndex=-1;fit();showMap()}
  grouped.forEach(js=>{
  const j=js.includes(focusIndex)?focusIndex:(js.find(k=>!done(d,k))??js[0])
- const icon=L.divIcon({className:'pin',iconSize:[40,40],html:'<b class="'+(done(d,j)?'yes':'')+(js.includes(focusIndex)?' focus':'')+'">'+(done(d,j)?'✓ ':'')+(j+1)+'</b>'})
+ const icon=L.divIcon({className:'pin',iconSize:[40,40],html:'<b class="'+(done(d,j)?'yes':'')+(js.includes(focusIndex)?' focus':'')+'">'+(done(d,j)?'<svg width="11" height="12" aria-hidden="true" viewBox="0 0 12 12"><path d="M1 6l3.5 3.5L11 2.5" fill="none" stroke="white" stroke-width="2"/></svg>':'')+'<span>'+(j+1)+'</span>'+'</b>'})
  const m=L.marker(pts[j].slice(0,2),{icon,title:pts[j][2],zIndexOffset:js.includes(focusIndex)?900:0}).addTo(group).on('click',()=>selectPoint(j,false))
  js.forEach(k=>markers[k]=m)
  })
  }else{$('#tiles').textContent='지도를 불러오지 못했어요. 아래 장소별 길찾기를 이용하세요.'}
- $('#places').innerHTML=pts.map(([x,y,title],j)=>'<div class="place"><button class="loc" data-point="'+j+'"><b class="'+(done(d,j)?'yes':'')+'">'+(j+1)+'</b><span>'+title+'<small>'+$day()[3][j][0]+' · '+visitLabel(d,j)+'</small></span></button><button class="visit" data-visit="'+j+'" aria-pressed="'+done(d,j)+'" aria-label="'+title+' 완료" '+(viewer||shared&&(!connected||busy)?'disabled':'')+'>'+(done(d,j)?'✓':'○')+'</button></div>').join('')
+ $('#places').innerHTML=pts.map(([x,y,title],j)=>'<div class="place"><button class="loc" data-point="'+j+'"><b class="'+(done(d,j)?'yes':'')+'">'+(j+1)+'</b><span>'+title+'<small>'+$day()[3][j][0]+' · '+visitLabel(d,j)+'</small></span></button><button class="visit" data-visit="'+j+'" aria-pressed="'+done(d,j)+'" aria-label="'+title+' 완료" '+(viewer||shared&&(!connected||busy)?'disabled':'')+'>'+tickIcon+'</button></div>').join('')
  const k=focusIndex>=0?focusIndex:Math.max(0,pts.findIndex((_,j)=>!done(d,j)))
  const item=$day()[3][k],dest=pts[k]===hotel?hotelLink.outerHTML:map(item[3]||pts[k].slice(0,2).join(','),'길찾기')
  $('#selected').innerHTML='<div><b>'+(k+1)+'. '+pts[k][2]+'</b><p>'+item[0]+' · '+item[1]+'</p><button aria-haspopup="dialog" data-guide="'+k+'">상세 보기 ›</button></div>'+dest
@@ -509,7 +519,7 @@ document.querySelectorAll('nav button').forEach((b,j)=>b.onclick=()=>render(j))
 $('#date').textContent=(d+1)+'일차 · 12월 '+(19+d)+'일'+(d===now?'  ·  오늘':'')
 $('h2').textContent=title
 $('.tip').innerHTML='<b>'+['A11 하차 안내','오늘 출발과 예약','입장 전 확인','피크트램 이용 팁','페리 탑승 전 확인','공항 출발 준비'][d]+'</b>'+tip
-$('#events').innerHTML=items.map(([t,name,desc,q,fee],j)=>'<article data-item="'+j+'"><time>'+t+'</time><div><div class="row"><h3><button class="readMore" type="button" aria-haspopup="dialog" aria-controls="guide"><strong>'+name+'</strong><span>상세 ›</span></button></h3><input type="checkbox" aria-label="'+name+' 완료"></div><div class="checkedAt"></div><div class="actions"><span class="cost">'+(fee||'')+'</span><div class="links">'+map(q,d===4&&j===5?'타이파항':'길찾기')+'</div>'+((d===0&&[1,5,10].includes(j))?hotelLink.outerHTML:'')+(d===4&&j===5?map('Macau Outer Harbour Ferry Terminal','외항'):'')+(d===2&&j===1?'<a href="https://www.hongkongdisneyland.com/calendars/day/">공식 운영 시간 ↗</a>':'')+'</div></div></article>').join('')
+$('#events').innerHTML=items.map(([t,name,desc,q,fee],j)=>'<article data-item="'+j+'"><time>'+t+'</time><div><div class="row"><h3><button class="readMore" type="button" aria-haspopup="dialog" aria-controls="guide"><strong>'+name+'</strong><span>상세 ›</span></button></h3><span class="tickWrap"><input type="checkbox" aria-label="'+name+' 완료">'+tickIcon+'</span></div><div class="checkedAt"></div><div class="actions"><span class="cost">'+(fee||'')+'</span><div class="links">'+map(q,d===4&&j===5?'타이파항':'길찾기')+'</div>'+((d===0&&[1,5,10].includes(j))?hotelLink.outerHTML:'')+(d===4&&j===5?map('Macau Outer Harbour Ferry Terminal','외항'):'')+(d===2&&j===1?'<a href="https://www.hongkongdisneyland.com/calendars/day/">공식 운영 시간 ↗</a>':'')+'</div></div></article>').join('')
 document.querySelectorAll('article input').forEach((el,j)=>{
 el.checked=done(d,j)
 el.disabled=viewer||!!shared&&(!connected||busy)
