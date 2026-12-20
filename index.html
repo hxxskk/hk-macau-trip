@@ -128,7 +128,7 @@ details{margin:14px 0;padding:10px 17px 16px}summary{font-weight:700;font-size:1
 <aside><details open id="food"><summary>맛집 후보</summary><div></div></details>
 <details open id="cash"><summary>하루 예산</summary><p id="desc"></p><label>인원 <input type="number" inputmode="numeric" id="num" min="1" max="99" value="4"> 명</label><label>1 HKD ≈ <input type="number" inputmode="numeric" id="rate" min="1" value="200"> 원</label><strong id="total"></strong><p id="single"></p><p>식비·교통·예정 입장료 기준 추정치. 항공·숙박·쇼핑·기념품·eSIM과 미리 산 디즈니 입장권·페리표 제외. 환율은 수수료 여유를 둔 계획값.</p></details>
 <section id="atlas" hidden><div class="row"><b id="legend"></b><button id="allpins">전체 보기</button></div><div id="tiles" aria-label="날짜별 방문 지도"></div><div class="routekey"><span class="visited">완료</span><span>예정</span><span class="option" hidden>옹핑 선택</span></div><div id="selected"></div><p>화살표는 일정 순서예요. 핀을 직선으로 연결했으니 실제 이동은 길찾기를 이용하세요. 같은 장소의 여러 일정은 아래 목록에서 선택하세요.</p><div id="places"></div></section>
-<footer>홍콩 현지 시각 기준 · 시간과 가격은 예상치입니다. 실제 티켓과 당일 운영 공지를 우선하세요. 일행 링크를 열면 체크 기록을 함께 사용해요. 링크를 받은 누구나 변경할 수 있으니 일행에게만 공유하세요.</footer></aside></div></main><dialog id="guide" aria-labelledby="guideName"><div class="cap"><div id="guideTime" class="tag"></div><button autofocus class="close">닫기 ×</button></div><div class="notes"><h2 id="guideName"></h2><div id="guideLinks"></div><div id="extra"></div><h3 id="whyTitle"></h3><p id="why"></p><h3 id="tipTitle"></h3><p id="look"></p><div class="info"><h3 id="guideFee"></h3><p id="guideRoute"></p></div></div></dialog>
+<footer>홍콩 현지 시각 기준 · 시간과 가격은 예상치입니다. 실제 티켓과 당일 운영 공지를 우선하세요. 일행 링크를 열면 체크 기록을 함께 사용해요. 링크를 받은 누구나 변경할 수 있으니 일행에게만 공유하세요.</footer></aside></div></main><dialog id="guide" aria-labelledby="guideName"><div class="cap"><div id="guideTime" class="tag"></div><button autofocus class="close">닫기 ×</button></div><div class="notes"><h2 id="guideName"></h2><div id="mealWarning"></div><div id="guideLinks"></div><div id="extra"></div><h3 id="whyTitle"></h3><p id="why"></p><h3 id="tipTitle"></h3><p id="look"></p><div class="info"><h3 id="guideFee"></h3><p id="guideRoute"></p></div></div></dialog>
 <script>
 const hotelLink=document.getElementById('hotel').cloneNode(false)
 hotelLink.removeAttribute('id')
@@ -443,10 +443,10 @@ const plans=[
  ['기존 예매 내역을 먼저 확인하세요. 출발은 홍콩 셩완, 도착은 예매한 마카오 터미널이에요. 아래 두 회사 중 승선권에 적힌 곳만 이용하세요.','외항에 도착했다면 반도 구시가지부터, 타이파라면 터미널 이름을 확인하고 세나도 광장까지 택시나 버스로 이동하세요.','광장 바닥의 물결무늬 → 성 도미니크 성당 외관 → 성 바울 계단 순서로 걸어요. 성 바울 유적 정면은 아래 계단에서 찍으면 잘 보여요.','포크찹 번은 빵과 양념을 확인하고 파스텔색 건물과 골목을 둘러보세요.','베네시안 실내 운하와 다리 구경은 무료예요. 배에 타려면 곤돌라 요금을 별도로 확인하세요. 시간이 남으면 파리지앵 에펠탑 야경을 찍어요.','출발지 Taipa와 Outer Harbour는 서로 다른 항구예요. 홍콩행 표에 적힌 출발지와 시각을 먼저 확인하고 해당 항구로 길찾기를 누르세요.','셩완 도착 후 입경을 마치고 순탁센터에서 역으로 내려가세요. 마지막 열차는 실제 도착 시각에 확인하세요.'],
  ['보관한 짐 개수와 영수증을 사진으로 남기고, 항공편에서 역산해 숙소 복귀 알람을 맞추세요.','타이항의 작은 카페와 골목을 먼저 보고 틴하우 쪽으로 걸어 국수를 먹어요.','하이산 플레이스에서 식사와 선물 구입을 한 번에 마치고, 숙소에서 캐리어를 찾는 시간을 따로 남겨요.','정류장에서 Airport 방향을 확인하고 여권과 탑승권을 가방에서 바로 꺼낼 수 있게 정리하세요.','왕복 일반 캐빈과 바닥이 투명한 크리스탈 캐빈을 비교해요. 운휴·대기 시간을 확인하고 공항 도착 여유가 부족하면 생략하세요.']
 ]
-const alerts=['쌀국수·무 조림은 육수와 기름 확인','완탕면은 계란 주의 · 피하기','구이 양념과 땅콩기름 확인','구자분 면·육수·고명의 계란과 땅콩기름 확인','치킨라이스 소스·카레에 땅콩과 견과류 확인','구이 양념·기름과 공용 면수 확인','계란볶음밥·튀김옷·피자 도우 확인','버거 빵·마요네즈에 계란 주의','이면(伊麵)은 계란 가능 · 피하기','돼지고기 번의 계란물과 소스 확인','완탕면·비빔면은 계란 가능 · 피하기','포크찹 번 반죽·계란물 확인','에그타르트는 계란 함유 · 먹지 마세요']
+const alerts=['쌀국수·무 조림은 육수와 기름 확인','완탕면은 계란 주의 · 피하기','구이 양념과 땅콩기름 확인','구자분 면·육수·고명의 계란과 땅콩기름 확인','치킨라이스 소스·카레에 땅콩과 견과류 확인','소금에 절인 알이 든 슈퍼 콤보 피하기 · 삼겹살에 곁들이는 땅콩과 구이 양념 확인','계란볶음밥·튀김옷·피자 도우 확인','버거 빵·마요네즈에 계란 주의','이면(伊麵)은 계란 가능 · 피하기','돼지고기 번의 계란물과 소스 확인','완탕면·비빔면은 계란 가능 · 피하기','포크찹 번 반죽·계란물 확인','에그타르트는 계란 함유 · 먹지 마세요']
 function caution(ids=[],extra=''){
  if(!ids.length&&!extra)return ''
- const avoid=ids.some(i=>[1,3,8,10,12].includes(i))||extra.includes('피하기')
+ const avoid=ids.some(i=>[1,5,8,10,12].includes(i))||extra.includes('피하기')
  return '<div class="allergy '+(avoid?'avoid':'')+'"><b>'+(avoid?'피해야 할 음식':'주문 전 확인')+' · 계란 / 키위 / 땅콩·견과류</b>'+[...ids.map(i=>alerts[i]),extra].filter(Boolean).join('<br>')+'<br>성분·교차접촉 미확인 시 먹지 마세요.</div>'
 }
 function mealAlert(j){return caution(foodAt[d][j],({'1-11':'에그와플 피하기 · 카레 어묵 소스와 반죽 확인','2-4':'간식의 계란·견과류와 과일 음료의 키위 확인','3-4':'저녁 식당에서 소스·육수·기름 확인','4-3':'에그타르트 피하기','5-1':'브런치와 과일 음료의 키위, 공용 믹서 확인'})[d+'-'+j])}
@@ -454,13 +454,14 @@ function restaurantCard(id,withMap=true){
  const [name,about,a,p,b,r,order]=restaurants[id],currency=id>=10?'MOP ':'HK$',official=id===6||id===7
  const q=days[d][4][foodIds[d].indexOf(id)][2]
  const row=(dish,price)=>'<div class="dish"><span>'+dish+'</span><b>'+currency+price+'</b></div>'
- return '<section class="dishCard"><h4>'+name+'</h4>'+caution([id])+'<p>'+about+'</p><small>'+(official?'공식 메뉴 기준 · 현장 변경 가능':'메뉴별 예상가 · 현장 가격은 다를 수 있어요')+'</small>'+row(a,p)+row(b,r)+'<h5>알레르기 확인 사항</h5><p>'+order+'</p><div class="dishLinks">'+(withMap?map(q,'식당 길찾기'):'')+(official?'<a class="map" href="https://www.hongkongdisneyland.com/restaurant-menu/'+(id===6?'royal-banquet-hall':'starliner-diner')+'.pdf" target="_blank" rel="noopener noreferrer">공식 메뉴 ↗</a>':'')+'</div></section>'
+ return '<section class="dishCard"><h4>'+name+'</h4><p>'+about+'</p><small>'+(official?'공식 메뉴 기준 · 현장 변경 가능':'메뉴별 예상가 · 현장 가격은 다를 수 있어요')+'</small>'+row(a,p)+row(b,r)+'<h5>알레르기 확인 사항</h5><p>'+order+'</p><div class="dishLinks">'+(withMap?map(q,'식당 길찾기'):'')+(official?'<a class="map" href="https://www.hongkongdisneyland.com/restaurant-menu/'+(id===6?'royal-banquet-hall':'starliner-diner')+'.pdf" target="_blank" rel="noopener noreferrer">공식 메뉴 ↗</a>':'')+'</div></section>'
 }
 function showFood(i){
  const id=foodIds[d][i]
  $('#guideTime').textContent=(d+1)+'일차 · 맛집'
  $('#guideName').textContent=restaurants[id][0]
  $('#guideLinks').innerHTML=map(days[d][4][i][2])
+ $('#mealWarning').innerHTML=caution([id])
  $('#extra').innerHTML=restaurantCard(id,false)
  $('#guide').classList.add('foodOnly')
  $('#guide').showModal()
@@ -471,7 +472,8 @@ $('#food').addEventListener('click',e=>{const el=e.target.closest('[data-menu]')
 function guideExtras(j){
  const links=stopsInfo[d][j]
  $('#guideLinks').innerHTML=(links?links.split(' ').map(k=>'<a class="map actionLink" href="https://'+sites[k][1]+'" rel="noopener noreferrer" target="_blank">'+sites[k][0]+' ↗</a>').join(''):'')+document.querySelectorAll('#events article')[j].querySelector('.links').innerHTML
- $('#extra').innerHTML=mealAlert(j)+'<div class="guidePlan">'+plans[d][j]+'</div>'+(foodAt[d][j]||[]).map(id=>restaurantCard(id,![3,4,5].includes(id))).join('')
+ $('#mealWarning').innerHTML=mealAlert(j)
+ $('#extra').innerHTML='<div class="guidePlan">'+plans[d][j]+'</div>'+(foodAt[d][j]||[]).map(id=>restaurantCard(id,![3,4,5].includes(id))).join('')
 }
 
 function detailsFor(j){
@@ -507,13 +509,13 @@ document.querySelectorAll('nav button').forEach((b,j)=>b.onclick=()=>render(j))
 $('#date').textContent=(d+1)+'일차 · 12월 '+(19+d)+'일'+(d===now?'  ·  오늘':'')
 $('h2').textContent=title
 $('.tip').innerHTML='<b>'+['A11 하차 안내','오늘 출발과 예약','입장 전 확인','피크트램 이용 팁','페리 탑승 전 확인','공항 출발 준비'][d]+'</b>'+tip
-$('#events').innerHTML=items.map(([t,name,desc,q,fee],j)=>'<article data-item="'+j+'"><time>'+t+'</time><div><div class="row"><h3><button class="readMore" type="button" aria-haspopup="dialog" aria-controls="guide"><strong>'+name+'</strong><span>상세 ›</span></button></h3><input type="checkbox" aria-label="'+name+' 완료"></div>'+mealAlert(j)+'<div class="checkedAt"></div><div class="actions"><span class="cost">'+(fee||'')+'</span><div class="links">'+map(q,d===4&&j===5?'타이파항':'길찾기')+'</div>'+((d===0&&[1,5,10].includes(j))?hotelLink.outerHTML:'')+(d===4&&j===5?map('Macau Outer Harbour Ferry Terminal','외항'):'')+(d===2&&j===1?'<a href="https://www.hongkongdisneyland.com/calendars/day/">공식 운영 시간 ↗</a>':'')+'</div></div></article>').join('')
+$('#events').innerHTML=items.map(([t,name,desc,q,fee],j)=>'<article data-item="'+j+'"><time>'+t+'</time><div><div class="row"><h3><button class="readMore" type="button" aria-haspopup="dialog" aria-controls="guide"><strong>'+name+'</strong><span>상세 ›</span></button></h3><input type="checkbox" aria-label="'+name+' 완료"></div><div class="checkedAt"></div><div class="actions"><span class="cost">'+(fee||'')+'</span><div class="links">'+map(q,d===4&&j===5?'타이파항':'길찾기')+'</div>'+((d===0&&[1,5,10].includes(j))?hotelLink.outerHTML:'')+(d===4&&j===5?map('Macau Outer Harbour Ferry Terminal','외항'):'')+(d===2&&j===1?'<a href="https://www.hongkongdisneyland.com/calendars/day/">공식 운영 시간 ↗</a>':'')+'</div></div></article>').join('')
 document.querySelectorAll('article input').forEach((el,j)=>{
 el.checked=done(d,j)
 el.disabled=viewer||!!shared&&(!connected||busy)
 el.onchange=()=>toggle(j,el.checked)
 })
-$('#food div').innerHTML=food.map(([name,desc,q],i)=>'<section><button type="button" class="openMenu" aria-haspopup="dialog" data-menu="'+i+'"><span>메뉴 ›</span><b>'+name+'</b></button><p>'+desc+'</p>'+caution([foodIds[d][i]])+map(q)+'</section>').join('')
+$('#food div').innerHTML=food.map(([name,desc,q],i)=>'<section><button type="button" class="openMenu" aria-haspopup="dialog" data-menu="'+i+'"><span>메뉴 ›</span><b>'+name+'</b></button><p>'+desc+'</p>'+map(q)+'</section>').join('')
 $('#desc').textContent=budget[2]
 progress();cost();if(!$("#atlas").hidden)showMap();window.scrollTo(0,0)
 }
