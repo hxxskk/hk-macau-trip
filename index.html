@@ -123,7 +123,7 @@ details{margin:14px 0;padding:10px 17px 16px}summary{font-weight:700;font-size:1
 .tickWrap input:checked+.tickIcon path,.visit[aria-pressed=true] path{display:block}
 .tickWrap input:focus-visible+.tickIcon{outline:2px solid var(--accent);outline-offset:2px;border-radius:50%}
 .pin b.yes{display:flex;width:36px;height:36px;align-items:center;justify-content:center;gap:1px;font-size:12px}
-</style>
+.tickWrap{cursor:pointer;touch-action:manipulation;isolation:isolate}#events .tickWrap input[type=checkbox]{width:44px;height:44px;z-index:2;pointer-events:auto}body.readonly .tickWrap{pointer-events:none}</style>
 <div class="hotelbar"><a id="hotel" href="https://www.google.com/maps/dir/?api=1&amp;destination=7+Moreton+Terrace+Causeway+Bay+Hong+Kong" target="_blank" rel="noopener noreferrer"><span><b>Elysion Place Hotel</b>7 Moreton Terrace, Causeway Bay</span><strong><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3 10 21 3l-7 18-3-8z"/></svg>숙소 길찾기</strong></a></div><header><div class="cover"><section><small>HONG KONG  /  MACAU</small><h1>홍콩과 마카오</h1><span>12월 19일 – 24일 · 5박 6일</span></section>
 <svg class="art" viewBox="0 0 600 240" preserveAspectRatio="xMaxYMax slice" aria-hidden="true">
 <defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#265476"/><stop offset=".65" stop-color="#ff9571"/><stop offset="1" stop-color="#ffd28b"/></linearGradient><linearGradient id="fade"><stop stop-color="#102e42"/><stop offset="1" stop-color="#102e42" stop-opacity="0"/></linearGradient><pattern id="win" width="9" height="12" patternUnits="userSpaceOnUse"><rect width="9" height="12" fill="#15364b"/><path stroke="#ffca86" d="M2 2h3m-2 5h2"/></pattern></defs>
@@ -209,7 +209,14 @@ if(!viewer&&invite&&invite===shared)history.replaceState(null,'',location.pathna
 const stateText=t=>$('#sync').textContent=t
 const dayTwoKeys=[7, 0, 8, 1, 9, 20, 17, 18, 19, 12, 13, 5, 6]
 const stopKey=(i,j)=>i+'-'+(i===4?[0,1,2,7,3,8,4,5,6][j]:i===1?dayTwoKeys[j]:i===3?[6,7,0,8,1,2,3,4,5][j]:j)
-const done=(i,j)=>shared?remote[stopKey(i,j)]===true:localGet('hk26-day'+stopKey(i,j))==='1'
+const queued=new Map(),queueKey='hk-queued-'+String(shared).slice(-12)
+function persistQueue(){if(shared&&!viewer)localSet(queueKey,JSON.stringify([...queued]))}
+if(shared&&!viewer){
+ localSet('hk-invite-v4',shared)
+ try{for(const [k,v] of JSON.parse(localGet(queueKey)||'[]'))if(typeof v==='boolean'&&/^\d-\d+$/.test(k))queued.set(k,v)}catch{}
+ try{const c=JSON.parse(localGet(queueKey+'-snapshot'));if(c?.checks&&c.times){remote=c.checks;times=c.times}}catch{}
+}
+const done=(i,j)=>shared?(queued.get(stopKey(i,j))??(remote[stopKey(i,j)]===true)):localGet('hk26-day'+stopKey(i,j))==='1'
 // Restore once, after shared records arrive. Never interrupt manual navigation.
 let opening=!viewer
 if(opening && 'scrollRestoration' in history)history.scrollRestoration='manual'
@@ -241,14 +248,15 @@ window.addEventListener('hashchange',()=>{
  if(!viewer&&new URLSearchParams(location.hash.slice(1)).get('group'))location.reload()
 })
 function redraw(){
- document.querySelectorAll('article input').forEach((el,j)=>{el.checked=done(d,j);el.disabled=viewer||!!shared&&(!connected||busy)})
+ document.querySelectorAll('article input').forEach((el,j)=>{el.checked=done(d,j);el.disabled=viewer})
  progress()
  if(!$('#atlas').hidden)showMap()
 }
 async function sync(id=null,value=null){
  if((viewer&&id!==null)||!shared||busy||(reading&&id===null))return
+ if(id===null&&queued.size&&!viewer){[id,value]=queued.entries().next().value}
  const seq=++requestNo;reading=id===null;busy=id!==null
- if(id!==null){stateText('일행과 공유 중…');document.querySelectorAll('article input,.visit').forEach(el=>el.disabled=true)}
+ if(id!==null){stateText('일행과 공유 중…');}
  const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),12000)
  try{
  const res=await fetch('https://lrxappazpitczyquaigo.supabase.co/rest/v1/rpc/trip_journal',{method:'POST',signal:ctrl.signal,headers:{apikey:'sb_publishable_9h1tpz9C2BFI9BLar6K2ZQ_li_pcdax','Content-Type':'application/json'},body:JSON.stringify({p_key:shared,p_id:id,p_done:value})})
@@ -259,18 +267,27 @@ async function sync(id=null,value=null){
  if(result.viewer!==viewer)throw Error()
  if(!viewer&&!connected)localSet('hk-invite-v4',shared)
  let change=!connected||failed||id!==null||Object.keys(data).some(k=>remote[k]!==data[k]||times[k]!==result.times[k])
+ if(id!==null&&data[id]===value&&queued.get(id)===value){queued.delete(id);persistQueue()}
+ if(!viewer)localSet(queueKey+'-snapshot',JSON.stringify({checks:data,times:result.times}))
  times=result.times
  remote=data;connected=true;failed=false;busy=false
  stateText(viewer?'가족용 · 읽기 전용 · 5초마다 확인':'일행과 공유 중 · 5초마다 확인')
+ if(queued.size)stateText('일행에게 저장 중 · '+queued.size+'건')
  if(change)redraw();resumeTrip()
+ if(queued.size&&!viewer&&id!==null&&data[id]===value)setTimeout(()=>sync(),0)
  if(!viewer&&!localGet('hk-imported')&&!Object.values(data).some(Boolean)&&days.some((day,i)=>day[3].some((v,j)=>localGet('hk26-day'+stopKey(i,j))==='1')))$('#importOld').hidden=false
  else if(!importing)$('#importOld').hidden=true
- }catch(e){if(seq!==requestNo)return;failed=true;busy=false;connected=false;stateText(viewer?'가족용 · 연결을 확인해 주세요. 마지막 수신 기록일 수 있어요.':id!==null?'저장 확인 실패 · 자동 재연결 중':'일행 연결 실패 · 다시 연결 중');redraw()}
+ }catch(e){if(seq!==requestNo)return;failed=true;busy=false;connected=false;stateText(viewer?'가족용 · 연결을 확인해 주세요. 마지막 수신 기록일 수 있어요.':queued.size?'저장 대기 · 연결되면 자동으로 공유해요':'연결 대기 · 체크하면 연결 후 공유해요');redraw()}
  finally{clearTimeout(timer);if(seq===requestNo)reading=false}
 }
 function toggle(j,value){
  if(viewer)return
- if(shared){if(!connected||busy){redraw();return}sync(stopKey(d,j),value)}
+ if(shared){
+ opening=false
+ const key=stopKey(d,j)
+ queued.set(key,value);persistQueue();redraw()
+ if(!busy)sync()
+ }
  else{localSet('hk-time-'+stopKey(d,j),value?new Date().toISOString():'');localSet('hk26-day'+stopKey(d,j),value?'1':'0');redraw()}
 }
 function drawConnections(pts){
@@ -315,7 +332,7 @@ function showMap(){
  js.forEach(k=>markers[k]=m)
  })
  }else{$('#tiles').textContent='지도를 불러오지 못했어요. 아래 장소별 길찾기를 이용하세요.'}
- $('#places').innerHTML=pts.map(([x,y,title],j)=>'<div class="place"><button class="loc" data-point="'+j+'"><b class="'+(done(d,j)?'yes':'')+'">'+(j+1)+'</b><span>'+title+'<small>'+$day()[3][j][0]+' · '+visitLabel(d,j)+'</small></span></button><button class="visit" data-visit="'+j+'" aria-pressed="'+done(d,j)+'" aria-label="'+title+' 완료" '+(viewer||shared&&(!connected||busy)?'disabled':'')+'>'+tickIcon+'</button></div>').join('')
+ $('#places').innerHTML=pts.map(([x,y,title],j)=>'<div class="place"><button class="loc" data-point="'+j+'"><b class="'+(done(d,j)?'yes':'')+'">'+(j+1)+'</b><span>'+title+'<small>'+$day()[3][j][0]+' · '+visitLabel(d,j)+'</small></span></button><button class="visit" data-visit="'+j+'" aria-pressed="'+done(d,j)+'" aria-label="'+title+' 완료" '+(viewer?'disabled':'')+'>'+tickIcon+'</button></div>').join('')
  const k=focusIndex>=0?focusIndex:Math.max(0,pts.findIndex((_,j)=>!done(d,j)))
  const item=$day()[3][k],dest=pts[k]===hotel?hotelLink.outerHTML:map(item[3]||pts[k].slice(0,2).join(','),'길찾기')
  $('#selected').innerHTML='<div><b>'+(k+1)+'. '+pts[k][2]+'</b><p>'+item[0]+' · '+item[1]+'</p><button aria-haspopup="dialog" data-guide="'+k+'">상세 보기 ›</button></div>'+dest
@@ -357,10 +374,12 @@ function stamp(iso,zone='Asia/Hong_Kong'){
  return m.month+'/'+m.day+' '+m.hour+':'+m.minute
 }
 function recorded(i,j){
+ if(queued.has(stopKey(i,j)))return null
  const v=shared?times[stopKey(i,j)]:localGet('hk-time-'+stopKey(i,j))
  return v&&Number.isFinite(Date.parse(v))?v:null
 }
 function visitLabel(i,j){
+ if(queued.has(stopKey(i,j)))return done(i,j)?'체크 저장 대기':'해제 저장 대기'
  const v=recorded(i,j)
  return done(i,j)?(v?'체크 완료 · '+stamp(v)+' 홍콩':'완료 · 시각 미기록'):'방문 예정'
 }
@@ -373,7 +392,7 @@ function journal(){
  document.querySelectorAll('article').forEach((a,j)=>{
  let el=a.querySelector('.checkedAt')
  if(!el){el=document.createElement('div');el.className='checkedAt';a.querySelector('.row').after(el)}
- el.textContent=done(d,j)?visitLabel(d,j)+' · '+spots[d][j][2]:''
+ el.textContent=queued.has(stopKey(d,j))?visitLabel(d,j):done(d,j)?visitLabel(d,j)+' · '+spots[d][j][2]:''
  })
  const latest=all.find(x=>x.at)
  $('#journal').hidden=!all.length&&!viewer
@@ -508,10 +527,10 @@ document.querySelectorAll('nav button').forEach((b,j)=>b.onclick=()=>render(j))
 $('#date').textContent=(d+1)+'일차 · 12월 '+(19+d)+'일'+(d===now?'  ·  오늘':'')
 $('h2').textContent=title
 $('.tip').innerHTML='<b>'+['A11 하차 안내','오늘 출발과 예약','입장 전 확인','피크트램 이용 팁','페리 탑승 전 확인','공항 출발 준비'][d]+'</b>'+tip
-$('#events').innerHTML=items.map(([t,name,desc,q,fee],j)=>'<article data-item="'+j+'"><time>'+t+'</time><div><div class="row"><h3><button class="readMore" type="button" aria-haspopup="dialog" aria-controls="guide"><strong>'+name+'</strong><span>상세 ›</span></button></h3><span class="tickWrap"><input type="checkbox" aria-label="'+name+' 완료">'+tickIcon+'</span></div><div class="checkedAt"></div><div class="actions"><span class="cost">'+(fee||'')+'</span><div class="links">'+map(q,d===4&&j===7?'타이파항':'길찾기')+'</div>'+((d===0&&[1,5,10].includes(j))?hotelLink.outerHTML:'')+(d===4&&j===7?map('Macau Outer Harbour Ferry Terminal','외항'):'')+(d===2&&j===1?'<a href="https://www.hongkongdisneyland.com/calendars/day/">공식 운영 시간 ↗</a>':'')+'</div></div></article>').join('')
+$('#events').innerHTML=items.map(([t,name,desc,q,fee],j)=>'<article data-item="'+j+'"><time>'+t+'</time><div><div class="row"><h3><button class="readMore" type="button" aria-haspopup="dialog" aria-controls="guide"><strong>'+name+'</strong><span>상세 ›</span></button></h3><label class="tickWrap"><input type="checkbox" aria-label="'+name+' 완료">'+tickIcon+'</label></div><div class="checkedAt"></div><div class="actions"><span class="cost">'+(fee||'')+'</span><div class="links">'+map(q,d===4&&j===7?'타이파항':'길찾기')+'</div>'+((d===0&&[1,5,10].includes(j))?hotelLink.outerHTML:'')+(d===4&&j===7?map('Macau Outer Harbour Ferry Terminal','외항'):'')+(d===2&&j===1?'<a href="https://www.hongkongdisneyland.com/calendars/day/">공식 운영 시간 ↗</a>':'')+'</div></div></article>').join('')
 document.querySelectorAll('article input').forEach((el,j)=>{
 el.checked=done(d,j)
-el.disabled=viewer||!!shared&&(!connected||busy)
+el.disabled=viewer
 el.onchange=()=>toggle(j,el.checked)
 })
 $('#food div').innerHTML=food.map(([name,desc,q],i)=>'<section><button type="button" class="openMenu" aria-haspopup="dialog" data-menu="'+i+'"><span>메뉴 ›</span><b>'+name+'</b></button><p>'+desc+'</p>'+map(q)+'</section>').join('')
@@ -539,6 +558,7 @@ switchTo(menus[0])
 render(Math.max(0,now))
 if(shared){
 stateText(viewer?'가족용 · 방문 기록 확인 중…':'일행 기록 확인 중…');sync()
+window.addEventListener('online',()=>sync())
 setInterval(()=>{if(!document.hidden)sync()},5000)
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync()})
 }else{stateText('개인 기록 · 함께 쓰려면 일행 링크로 접속하세요');resumeTrip()}
